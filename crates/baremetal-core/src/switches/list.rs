@@ -489,6 +489,8 @@ super::switches! {
         "Records the largest dispatch record each gate let run or stopped and logs it once a second";
     TRACE_GPU_FAILS: Enum = "unset", Metal, Diagnostic, Value,
         "Any value labels command buffers and reports GPU failures; names keeps labels without encoder execution status";
+    TRACE_GPU_IDLE: Bool = "off", Metal, Diagnostic, Number,
+        "Adds GPU idle time split by cause (waiting for the CPU or not), held queue time and title waits to the frame line", requires TRACE_FRAME_TIME;
     TRACE_INDIRECT_GPU: List = "unset", Metal, Diagnostic, Value,
         "Logs indirect dispatch group counts as the GPU left them; comma/space list of 8-16 hex hashes, 1 means all";
     TRACE_RESIDENCY: Bool = "off", Metal, Diagnostic, Number,

@@ -286,6 +286,7 @@ Status: **stable** is a supported setting; **experimental** an opt-in feature or
 | `BAREMETAL_TRACE_FRAME_TIME` | bool | off | number | diagnostic | Accounts native host wall time per scope and logs a frame time breakdown |
 | `BAREMETAL_TRACE_GATE` | bool | off | number | diagnostic | Records the largest dispatch record each gate let run or stopped and logs it once a second |
 | `BAREMETAL_TRACE_GPU_FAILS` | enum | unset | value | diagnostic | Any value labels command buffers and reports GPU failures; names keeps labels without encoder execution status |
+| `BAREMETAL_TRACE_GPU_IDLE` | bool | off | number | diagnostic | Adds GPU idle time split by cause (waiting for the CPU or not), held queue time and title waits to the frame line (needs `BAREMETAL_TRACE_FRAME_TIME`) |
 | `BAREMETAL_TRACE_INDIRECT_GPU` | list | unset | value | diagnostic | Logs indirect dispatch group counts as the GPU left them; comma/space list of 8-16 hex hashes, 1 means all |
 | `BAREMETAL_TRACE_RESIDENCY` | bool | off | number | diagnostic | Times residency-set calls and commits; logs calls over 50 ms and a summary once a second |
 
