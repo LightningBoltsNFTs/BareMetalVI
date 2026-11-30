@@ -617,6 +617,7 @@ pub(super) fn fast_recording_allowed() -> bool {
         && skipping().is_none()
         && !super::rec_trace::is_enabled()
         && !super::ic_trace::is_enabled()
+        && !super::bvh_copy_trace::is_enabled()
         && !super::ambient::on()
         && !tracing_record_writers()
         && record_writers_of().is_none()
@@ -1911,6 +1912,7 @@ pub(crate) fn present(queue: This, planes: &[This]) {
     pass_present(resource);
     let shown = with_title(|t| {
         super::ic_trace::present(t);
+        super::bvh_copy_trace::present(t);
         super::rec_trace::present(t);
         let _ = t.ensure_queue(queue as usize);
         let keys: Vec<usize> = planes.iter().map(|&p| p as usize).collect();
@@ -3822,6 +3824,7 @@ pub(crate) fn dispatch(this: This, x: u32, y: u32, z: u32) {
                     tracing::warn!(error = %e, "dispatch");
                 }
                 super::ic_trace::after(t, l, &pso);
+                super::bvh_copy_trace::after(t, l, &how);
                 super::ambient::after(l, previous_len, Some(&pso), [x, y, z].contains(&0));
             }
             p => {
@@ -5069,6 +5072,7 @@ pub(crate) fn dispatch_threads(this: This, threads: [u32; 3]) {
                     tracing::warn!(error = %e, "dispatch of thread counts");
                 }
                 super::ic_trace::after(t, l, &pso);
+                super::bvh_copy_trace::after(t, l, &how);
                 super::ambient::after(l, previous_len, Some(&pso), threads.contains(&0));
             }
             p => {
@@ -5692,6 +5696,7 @@ pub(crate) fn execute_indirect(
                             }
                         }
                         super::ic_trace::after(t, l, &pso);
+                        super::bvh_copy_trace::after(t, l, "indirect");
                         super::ambient::after(l, previous_len, Some(&pso), false);
                     }
                     p => {
