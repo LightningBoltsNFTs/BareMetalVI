@@ -2243,6 +2243,20 @@ Null views get no note: they read zeros whatever the mirror holds (in the first 
 
 **Every table entry of a dispatch (#54).** A dispatch's `PASS` line used to list the first 24 entries of each table, whatever its shader declared. A writer whose table names a view past entry 23 never showed. In #54's cell, a 179-entry table named the irradiance cache's values buffer at entry 81, and the trace never showed it. A dispatch now lists every entry its shader declares (`Binding::table_entries`), at most 4,096 a table (`PASS_TABLE_CAP`). Past entry 23 (`PASS_READS_LISTED`), only views the shader can write (unordered or placed unordered) are listed. Without that limit, one window over a few thousand dispatches stalled the frame until the run ended, and wrote no `PASS` line (run `leo54b-off2`, `dev` 94acb3bf). A dispatch without a binding still lists 24 entries of each table, and draws are unchanged. Test: `host::a_dispatch_lists_every_table_entry_its_shader_declares_and_only_writes_past_24`.
 
+## Title barriers in the pass trace (#329)
+
+Inside the `BAREMETAL_TRACE_PASSES` window, each barrier the title records is a `PASS` line of its
+own, `kind=title-barrier`, in recording order between the draws and dispatches around it. Its
+`ci` is the command it comes before. `api=ResourceBarrier b=[..]` lists each barrier as
+`t<before>><after>` (a transition), `uav` or `alias`, then `:f<flags>` (1 begin only, 2 end
+only) and the resource (0 for all). `api=Barrier g=[..]` lists each group (`global`, `texture`,
+`buffer`) with each barrier's `s<sync before>><after>`, `a<access before>><after>` (a texture's
+`l<layout before>><after>` too) and resource. `api=Sync` is a console pipeline sync. `kept=` says
+whether the host records an ordering barrier for it (a begin-only transition, and a texture
+barrier that waits for nothing, do not). Two dispatches with no `title-barrier` line between them
+have no title barrier between them. Test:
+`list::tests::the_pass_trace_describes_each_title_barrier_and_whether_it_is_kept`.
+
 ## Opening traces on a file or a timer, and NaN counts in flow snapshots (#133)
 
 The dark prison cell of #133 comes after minutes of play, at no fixed frame. These switches start the
